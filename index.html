@@ -1,0 +1,106 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#111111">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="LIFE QUEST">
+<link rel="manifest" href="./manifest.json">
+<link rel="apple-touch-icon" href="./icon-192.png">
+<title>LIFE QUEST</title>
+<style>
+:root{color-scheme:dark;--bg:#101010;--panel:#1b1b1b;--line:#303030;--text:#f4f4f4;--muted:#999;--gold:#e5ad4b}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--text);font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;padding:env(safe-area-inset-top) 15px calc(24px + env(safe-area-inset-bottom));max-width:650px;margin-inline:auto}
+header{display:flex;justify-content:space-between;align-items:center;padding:22px 2px 14px}.eyebrow{font-size:10px;letter-spacing:1.5px;color:var(--muted);font-weight:700}.brand{font-size:24px;font-weight:900;letter-spacing:-1px}.gold{color:var(--gold)}
+nav{display:flex;overflow:auto;border-bottom:1px solid var(--line);margin-bottom:17px}nav button{flex:1;min-width:58px;background:none;border:0;color:var(--muted);padding:13px 4px;font-size:11px}nav button.active{color:white;border-bottom:2px solid var(--gold);font-weight:800}
+.page{display:none}.page.active{display:block}.panel{background:var(--panel);border:1px solid var(--line);border-radius:15px;padding:15px;margin-bottom:12px}
+.row{display:flex;align-items:center;gap:10px}.between{justify-content:space-between}.grow{flex:1;min-width:0}.big{font-size:28px;font-weight:850;letter-spacing:-1px}.muted{color:var(--muted)}.small{font-size:12px}.bar{height:8px;background:#333;border-radius:9px;overflow:hidden}.fill{height:100%;background:var(--gold);border-radius:9px;width:0}
+button,input,select{font:inherit}button{cursor:pointer}.btn{background:var(--gold);color:#151515;border:0;border-radius:10px;padding:11px 14px;font-weight:800;font-size:13px}.btn2{background:transparent;color:var(--text);border:1px solid var(--line);border-radius:10px;padding:9px 12px;font-size:12px}.full{width:100%}
+.grid3{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}.metric{text-align:center;padding:12px 5px}.metric .big{font-size:24px}
+h2{font-size:21px;margin:4px 0 13px}h3{font-size:14px;margin:0}
+.quest{display:flex;align-items:center;gap:10px;padding:12px 0;border-bottom:1px solid var(--line)}.quest:last-child{border:0}.check{width:25px;height:25px;border:1px solid #555;border-radius:8px;background:none;color:#111;flex:none}.check.done{background:var(--gold);border-color:var(--gold);font-weight:900}.questname{font-size:14px;font-weight:650}.tag{font-size:10px;color:var(--muted)}
+input,select{width:100%;background:#111;border:1px solid #444;border-radius:9px;padding:11px;color:white;font-size:14px}label{display:block;font-size:10px;letter-spacing:1px;color:var(--muted);margin:10px 0 5px}
+.stat{display:grid;grid-template-columns:65px 1fr 35px;gap:9px;align-items:center;margin:14px 0;font-size:12px}
+.chart{height:130px;display:flex;align-items:end;gap:8px;padding-top:15px}.col{height:100%;flex:1;display:flex;flex-direction:column;align-items:center;justify-content:end;gap:5px;font-size:10px;color:var(--muted)}.stick{width:70%;max-width:36px;background:var(--gold);border-radius:5px 5px 2px 2px;min-height:3px}
+.itemline{display:flex;justify-content:space-between;gap:10px;padding:11px 0;border-bottom:1px solid var(--line);font-size:13px}.itemline:last-child{border:0}
+.toast{position:fixed;bottom:25px;left:50%;transform:translateX(-50%);background:#eee;color:#111;padding:12px 18px;border-radius:12px;font-size:13px;z-index:5;box-shadow:0 4px 25px #0008;white-space:nowrap}
+.hidden{display:none!important}.note{font-size:11px;color:var(--muted);line-height:1.6}
+</style>
+</head>
+<body>
+<header><div><div class="eyebrow">YOUR PERSONAL RPG</div><div class="brand">LIFE QUEST<span class="gold">.</span></div></div><div class="text-right"><div class="eyebrow">CHALLENGE</div><b id="dayLabel">DAY 01 / 99</b></div></header>
+<nav>
+<button class="active" data-page="home">HOME</button><button data-page="quests">QUESTS</button><button data-page="status">STATUS</button><button data-page="growth">GROWTH</button><button data-page="ranking">RANKING</button>
+</nav>
+<main>
+<section class="page active" id="home">
+<div class="panel"><div class="row between"><div><div class="eyebrow">CURRENT LEVEL</div><div class="big" id="level">LV.1</div><div class="small muted" id="rankName">BEGINNER</div></div><div style="text-align:right"><div class="eyebrow">TOTAL EXPERIENCE</div><div class="big gold"><span id="totalXP">0</span> <span class="small">XP</span></div><div class="small muted" id="nextXP">Next level 100 XP</div></div></div><div class="row between small" style="margin-top:18px"><span class="muted">LEVEL PROGRESS</span><b id="progressText">0 / 100 XP</b></div><div class="bar" style="margin-top:7px"><div class="fill" id="levelBar"></div></div></div>
+<div class="grid3"><div class="panel metric"><div class="eyebrow">STREAK</div><div class="big" id="streak">0</div><div class="small muted">連続日数</div></div><div class="panel metric"><div class="eyebrow">QUESTS</div><div class="big" id="doneCount">0/0</div><div class="small muted">今日達成</div></div><div class="panel metric"><div class="eyebrow">99 DAYS</div><div class="big" id="challengePct">0%</div><div class="small muted">進捗</div></div></div>
+<div class="panel"><div class="row between"><div><div class="eyebrow">99 DAYS CHALLENGE</div><h3>人生攻略プロジェクト</h3></div><span class="small muted" id="challengeDays">0 / 99</span></div><div class="bar" style="margin:13px 0 8px"><div class="fill" id="challengeBar"></div></div><div class="small muted" id="startDate">開始日：未設定</div><button class="btn2 full" id="startChallenge" style="margin-top:12px">今日から99日チャレンジを開始 / 再設定</button></div>
+<div class="panel"><div class="row between"><h3>TODAY'S QUEST</h3><button class="btn2" data-go="quests">すべて見る →</button></div><div id="homeQuests"></div></div>
+<div class="panel"><h3>TODAY'S STATUS</h3><div id="homeStats"></div></div>
+<div class="note" id="todayDate"></div>
+</section>
+<section class="page" id="quests">
+<div class="eyebrow">DAILY MISSION</div><h2>クエスト</h2>
+<div class="panel"><div class="row between"><b class="small">今日の達成率</b><b class="gold" id="questPercent">0%</b></div><div class="bar" style="margin:10px 0"><div class="fill" id="questBar"></div></div><div id="allQuests"></div></div>
+<div class="panel"><h3>＋ クエストを追加</h3><label>MISSION NAME</label><input id="newQuest" maxlength="60" placeholder="例：基本情報の勉強 30分"><div class="row"><div class="grow"><label>CATEGORY</label><select id="newCategory"><option value="knowledge">知識</option><option value="physical">体力</option><option value="mental">精神力</option><option value="life">生活力</option><option value="social">人間力</option></select></div><div class="grow"><label>REWARD XP</label><select id="newXP"><option>10</option><option selected>15</option><option>20</option><option>30</option><option>50</option></select></div></div><button class="btn full" id="addQuest" style="margin-top:13px">クエストを登録 ＋</button></div>
+<p class="note">達成チェックを外すとXPも取り消されます。クエストは毎日繰り返し挑戦できます。</p>
+</section>
+<section class="page" id="status">
+<div class="eyebrow">CHARACTER PROFILE</div><h2>ステータス評価</h2><div class="panel"><div class="row between"><div><div class="eyebrow">PLAYER LEVEL</div><div class="big" id="statusLevel">LV.1</div></div><div style="text-align:right"><div class="eyebrow">TOTAL XP</div><div class="big gold" id="statusXP">0</div></div></div><div id="statusBars"></div></div>
+<div class="panel"><h3>ABILITY GUIDE</h3><p class="note">知識：勉強・読書・資格取得<br>体力：運動・睡眠・健康習慣<br>精神力：継続・挑戦・自分との約束<br>生活力：掃除・料理・整理整頓<br>人間力：コミュニケーション・他者への行動</p></div>
+<div class="panel"><h3>PENALTY / 振り返り記録</h3><p class="note">失敗を記録して次の行動につなげます。XP減少は任意です。</p><label>REASON</label><input id="penaltyReason" maxlength="80" placeholder="例：今日は勉強できなかった"><div class="row"><div class="grow"><label>XP減少</label><select id="penaltyXP"><option value="0">なし</option><option value="5">-5 XP</option><option value="10">-10 XP</option><option value="20">-20 XP</option></select></div><button class="btn" id="addPenalty" style="margin-top:20px">記録する</button></div><div id="penaltyHistory"></div></div>
+</section>
+<section class="page" id="growth">
+<div class="eyebrow">YOUR JOURNEY</div><h2>成長記録</h2><div class="panel"><div class="row between"><h3>獲得XPの推移</h3><span class="tag">7 DAYS</span></div><div class="chart" id="weekChart"></div><div class="row between small" style="margin-top:12px"><span class="muted">週間獲得XP</span><b class="gold" id="weekTotal">0 XP</b></div></div>
+<div class="panel"><div class="row between"><h3>月間成長</h3><span class="tag" id="monthName"></span></div><div class="big gold" id="monthTotal" style="margin-top:10px">0 XP</div><div class="small muted">今月の獲得経験値</div><div class="bar" style="margin:12px 0"><div class="fill" id="monthBar"></div></div><div class="note" id="monthDays"></div></div>
+<div class="panel"><h3>RECENT HISTORY</h3><div id="history"></div></div>
+</section>
+<section class="page" id="ranking">
+<div class="eyebrow">PERSONAL RECORD</div><h2>ランキング</h2><p class="note">自分の過去の日別記録との比較です。オンラインランキングではありません。</p><div class="row"><button class="btn full" id="rankWeek">週間</button><button class="btn2 full" id="rankMonth">月間</button></div><div class="panel" style="margin-top:12px"><div class="eyebrow" id="rankPeriod">THIS WEEK</div><div class="big gold" id="rankScore">0 XP</div><div class="small muted" id="rankCaption">今週の獲得経験値</div><div id="rankList" style="margin-top:12px"></div></div><div class="panel"><h3>PERSONAL BEST</h3><div class="grid3" style="margin-top:15px"><div><div class="eyebrow">TOTAL QUESTS</div><div class="big" id="totalQuests">0</div></div><div><div class="eyebrow">BEST STREAK</div><div class="big" id="bestStreak">0</div></div><div><div class="eyebrow">TOTAL XP</div><div class="big" id="bestXP">0</div></div></div></div>
+</section>
+</main>
+<footer class="panel" style="margin-top:20px"><div class="row between small muted"><span>LIFE QUEST v1.0</span><span id="saveStatus">● LOCAL SAVE</span></div><div class="row" style="margin-top:12px"><button class="btn2 full" id="exportData">バックアップ</button><button class="btn2 full" id="importButton">復元</button><button class="btn2 full" id="resetData">初期化</button></div><input id="importFile" class="hidden" type="file" accept="application/json"><p class="note" style="margin-top:10px">記録はこのブラウザ内に保存されます。端末変更やブラウザのデータ消去に備えて、定期的にバックアップしてください。</p></footer>
+<div id="toast" class="toast hidden"></div>
+<script>
+(()=>{
+const $=id=>document.getElementById(id),today=()=>{let d=new Date();return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')},shift=(s,n)=>{let d=new Date(s+'T12:00:00');d.setDate(d.getDate()+n);return d.toISOString().slice(0,10)};
+const cats={knowledge:'知識',physical:'体力',mental:'精神力',life:'生活力',social:'人間力'};
+const fresh=()=>({quests:[['勉強・学習 30分','knowledge',20],['読書 20分','knowledge',15],['運動・ストレッチ','physical',15],['自分の時間を作る','mental',10],['部屋を片付ける','life',10]].map((q,i)=>({id:'q'+i,name:q[0],cat:q[1],xp:q[2]})),days:{},penalties:[],start:null});
+let data;try{data=JSON.parse(localStorage.getItem('lifequest-v1'))||fresh();if(!data.quests||!data.days)data=fresh()}catch(e){data=fresh()}
+let mode='week';const save=()=>{try{localStorage.setItem('lifequest-v1',JSON.stringify(data));$('saveStatus').textContent='● SAVED'}catch(e){$('saveStatus').textContent='● SAVE ERROR'}};
+const day=d=>data.days[d]||(data.days[d]={done:[],xp:0}),xp=d=>data.days[d]?.xp||0,total=()=>Math.max(0,Object.values(data.days).reduce((s,v)=>s+v.xp,0)),level=()=>Math.floor(total()/100)+1,progress=()=>total()%100;
+const streak=()=>{let n=0,d=today();while(n<400&&data.days[d]?.done?.length){n++;d=shift(d,-1)}return n};
+const bestStreak=()=>{let best=0,run=0,prev='';Object.keys(data.days).sort().forEach(d=>{if(data.days[d].done?.length){run=prev===shift(d,-1)?run+1:1;best=Math.max(best,run)}else run=0;prev=d});return best};
+const safe=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const toast=s=>{let t=$('toast');t.textContent=s;t.classList.remove('hidden');setTimeout(()=>t.classList.add('hidden'),2100)};
+function quest(q,d,compact=false){let done=(data.days[d]?.done||[]).includes(q.id);return `<div class="quest"><button class="check ${done?'done':''}" data-check="${safe(q.id)}">${done?'✓':''}</button><div class="grow"><div class="questname ${done?'muted':''}">${safe(q.name)}</div><div class="tag">${cats[q.cat]}</div></div><b class="gold small">+${q.xp} XP</b>${compact?'':`<button class="btn2" data-del="${safe(q.id)}">削除</button>`}</div>`}
+function scores(){let s={knowledge:0,physical:0,mental:0,life:0,social:0};Object.values(data.days).forEach(v=>(v.done||[]).forEach(id=>{let q=data.quests.find(q=>q.id===id);if(q)s[q.cat]+=q.xp}));return s}
+function render(){let d=today(),v=day(d),done=v.done||[],qs=data.quests,pct=qs.length?Math.round(done.filter(id=>qs.some(q=>q.id===id)).length/qs.length*100):0,t=total(),lv=level(),p=progress();
+$('todayDate').textContent=new Date().toLocaleDateString('ja-JP',{year:'numeric',month:'long',day:'numeric',weekday:'long'});
+$('level').textContent='LV.'+lv;$('statusLevel').textContent='LV.'+lv;$('totalXP').textContent=t;$('statusXP').textContent=t;$('rankName').textContent=lv<5?'BEGINNER':lv<10?'CHALLENGER':lv<20?'ADVENTURER':lv<30?'VETERAN':'LEGEND';$('nextXP').textContent='次のレベルまで '+(100-p)+' XP';$('progressText').textContent=p+' / 100 XP';$('levelBar').style.width=p+'%';
+$('streak').textContent=streak();$('doneCount').textContent=done.filter(id=>qs.some(q=>q.id===id)).length+'/'+qs.length;$('questPercent').textContent=pct+'%';$('questBar').style.width=pct+'%';
+$('homeQuests').innerHTML=qs.slice(0,4).map(q=>quest(q,d,true)).join('')||'<p class="note">クエストを追加してください。</p>';$('allQuests').innerHTML=qs.map(q=>quest(q,d)).join('')||'<p class="note">クエストがありません。</p>';
+let elapsed=data.start?Math.floor((new Date(d+'T12:00:00')-new Date(data.start+'T12:00:00'))/86400000)+1:0,ch=Math.max(0,Math.min(99,elapsed));$('dayLabel').textContent='DAY '+String(ch||1).padStart(2,'0')+' / 99';$('challengeDays').textContent=ch+' / 99 DAYS';$('challengePct').textContent=Math.round(ch/99*100)+'%';$('challengeBar').style.width=(ch/99*100)+'%';$('startDate').textContent='開始日：'+(data.start||'未設定');
+let s=scores(),keys=Object.keys(cats);$('homeStats').innerHTML=keys.map(k=>`<div class="stat"><span>${cats[k]}</span><div class="bar"><div class="fill" style="width:${Math.min(100,s[k]/5)}%"></div></div><b>${s[k]}</b></div>`).join('');$('statusBars').innerHTML=keys.map(k=>`<div class="stat"><span>${cats[k]}</span><div><div class="bar"><div class="fill" style="width:${Math.min(100,s[k]/5)}%"></div></div><div class="tag" style="margin-top:4px">${s[k]} XP</div></div><b>${Math.min(100,Math.round(s[k]/5))}</b></div>`).join('');
+renderGrowth();renderRank();$('totalQuests').textContent=Object.values(data.days).reduce((n,x)=>n+(x.done?.length||0),0);$('bestStreak').textContent=bestStreak();$('bestXP').textContent=t;$('penaltyHistory').innerHTML=(data.penalties||[]).slice(-5).reverse().map(p=>`<div class="itemline"><span>${safe(p.reason)}<small class="muted" style="display:block">${p.date}</small></span><b>${p.xp?'-'+p.xp+' XP':'記録のみ'}</b></div>`).join('')||'<p class="note">記録はありません。</p>'}
+function renderGrowth(){let ds=Array.from({length:7},(_,i)=>shift(today(),i-6)),vals=ds.map(xp),max=Math.max(10,...vals);$('weekChart').innerHTML=ds.map((d,i)=>`<div class="col"><span>${vals[i]||''}</span><div class="stick" style="height:${Math.max(3,vals[i]/max*78)}px;opacity:${vals[i]?1:.3}"></div><span>${'日月火水木金土'[new Date(d+'T12:00:00').getDay()]}</span></div>`).join('');$('weekTotal').textContent=vals.reduce((a,b)=>a+b,0)+' XP';let month=today().slice(0,7),days=Object.keys(data.days).filter(d=>d.startsWith(month)),sum=days.reduce((a,d)=>a+xp(d),0);$('monthName').textContent=month;$('monthTotal').textContent=sum+' XP';$('monthBar').style.width=Math.min(100,sum/1000*100)+'%';$('monthDays').textContent=days.length+'日分の記録 / '+new Date().getDate()+'日経過';$('history').innerHTML=Object.keys(data.days).sort().reverse().slice(0,10).map(d=>`<div class="itemline"><span>${d} <span class="muted">${data.days[d].done?.length||0} quests</span></span><b class="gold">${xp(d)} XP</b></div>`).join('')||'<p class="note">まだ記録がありません。</p>'}
+function renderRank(){let start=mode==='week'?(()=>{let d=new Date();return shift(today(),-((d.getDay()+6)%7))})():today().slice(0,7)+'-01',arr=[];for(let d=start;d<=today();d=shift(d,1))arr.push({d,x:xp(d),n:data.days[d]?.done?.length||0});arr.sort((a,b)=>b.x-a.x);$('rankPeriod').textContent=mode==='week'?'THIS WEEK':'THIS MONTH';$('rankScore').textContent=arr.reduce((s,x)=>s+x.x,0)+' XP';$('rankCaption').textContent=mode==='week'?'今週（月曜〜今日）の獲得経験値':'今月の獲得経験値';$('rankList').innerHTML=arr.filter(x=>x.x||x.n).slice(0,10).map((x,i)=>`<div class="itemline"><span>${i+1}. ${x.d}<small class="muted" style="display:block">${x.n} quests</small></span><b class="gold">${x.x} XP</b></div>`).join('')||'<p class="note">まだ記録がありません。</p>'}
+function toggle(id){let q=data.quests.find(x=>x.id===id);if(!q)return;let v=day(today()),i=v.done.indexOf(id);if(i<0){v.done.push(id);v.xp+=q.xp;toast('QUEST CLEAR! +'+q.xp+' XP')}else{v.done.splice(i,1);v.xp-=q.xp;toast('達成を取り消しました')}save();render()}
+document.addEventListener('click',e=>{let b=e.target.closest('button');if(!b)return;if(b.dataset.page){document.querySelectorAll('nav button').forEach(x=>x.classList.toggle('active',x===b));document.querySelectorAll('.page').forEach(x=>x.classList.toggle('active',x.id===b.dataset.page));render()}if(b.dataset.go)document.querySelector(`[data-page="${b.dataset.go}"]`).click();if(b.dataset.check)toggle(b.dataset.check);if(b.dataset.del){if(confirm('このクエストを削除しますか？')){data.quests=data.quests.filter(q=>q.id!==b.dataset.del);save();render()}}
+if(b.id==='addQuest'){let name=$('newQuest').value.trim();if(!name)return toast('クエスト名を入力してください');data.quests.push({id:'q'+Date.now(),name,cat:$('newCategory').value,xp:+$('newXP').value});$('newQuest').value='';save();render();toast('クエストを追加しました')}
+if(b.id==='startChallenge'){if(confirm('今日を99日チャレンジの開始日に設定しますか？')){data.start=today();save();render();toast('99日チャレンジ開始！')}}
+if(b.id==='addPenalty'){let reason=$('penaltyReason').value.trim();if(!reason)return toast('内容を入力してください');let n=+$('penaltyXP').value;data.penalties.push({reason,date:today(),xp:n});if(n)day(today()).xp-=n;$('penaltyReason').value='';save();render();toast('記録しました。次に進もう。')}
+if(b.id==='rankWeek'||b.id==='rankMonth'){mode=b.id==='rankWeek'?'week':'month';$('rankWeek').className=mode==='week'?'btn full':'btn2 full';$('rankMonth').className=mode==='month'?'btn full':'btn2 full';renderRank()}
+if(b.id==='exportData'){let blob=new Blob([JSON.stringify(data,null,2)],{type:'application/json'}),url=URL.createObjectURL(blob),a=document.createElement('a');a.href=url;a.download='life-quest-backup.json';a.click();URL.revokeObjectURL(url);toast('バックアップを保存しました')}
+if(b.id==='importButton')$('importFile').click();if(b.id==='resetData'&&confirm('全データを初期化しますか？')&&confirm('本当に初期化しますか？')){data=fresh();save();render();toast('初期化しました')}
+});
+$('importFile').addEventListener('change',async e=>{let f=e.target.files[0];if(!f)return;try{let v=JSON.parse(await f.text());if(!v.quests||!v.days)throw 0;if(confirm('現在の記録を置き換えますか？')){data=v;save();render();toast('復元しました')}}catch(_){toast('ファイルを読み込めません')}e.target.value=''});
+if('serviceWorker'in navigator)window.addEventListener('load',()=>navigator.serviceWorker.register('./sw.js').catch(()=>{}));
+save();render();
+})();
+</script>
+</body></html>
